@@ -1,0 +1,24 @@
+services:
+  control-center:
+    container_name: control-center
+    build: .
+    restart: unless-stopped
+    ports:
+      # Bound to tailnet + loopback only — never eth0 (public on eduroam).
+      - "100.89.34.77:8088:8088"
+      - "127.0.0.1:8088:8088"
+    volumes:
+      # Single source of truth for this app's config (mounted, not baked).
+      - ./config.yaml:/app/config.yaml:ro
+      # The sync scripts run as subprocesses with their own dir as cwd; they
+      # still read their own config.yaml from these dirs for now (see README).
+      - /opt/stacks/paper-to-gramps:/syncs/paper-to-gramps
+      - /opt/stacks/immich-to-gramps:/syncs/immich-to-gramps
+      # Run history (SQLite) survives container rebuilds.
+      - control-center-data:/data
+    environment:
+      CONTROL_CENTER_CONFIG: /app/config.yaml
+      TZ: America/Chicago
+
+volumes:
+  control-center-data:

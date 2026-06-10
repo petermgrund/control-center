@@ -1,0 +1,56 @@
+# The job registry. Adding a sync = adding an entry here.
+#
+# Fields:
+#   id          stable identifier (used in URLs and run history)
+#   label       display name
+#   category    grouping/badge (gramps-sync, gramps-link, ... later: container)
+#   executor    which executor runs it: script | osm | link
+#   description short line shown on the card
+#   spec        executor-specific settings
+#   params      typed flags rendered as the run form (bool | select | int)
+
+jobs:
+  - id: paperless
+    label: "Paperless → Gramps"
+    category: gramps-sync
+    executor: script
+    description: "Sync tagged Paperless documents into Gramps Web as media + transcription notes."
+    spec:
+      dir_key: paper_to_gramps_dir
+      script: paperless_to_gramps.py
+    params:
+      - {name: dry-run, label: "Dry run", type: bool, default: true}
+      - {name: verbose, label: "Verbose logs", type: bool, default: false}
+      - {name: force-transcriptions, label: "Force transcriptions", type: bool, default: false}
+
+  - id: immich
+    label: "Immich → Gramps"
+    category: gramps-sync
+    executor: script
+    description: "Sync tagged Immich assets into Gramps Web as media, with optional face/place linking."
+    spec:
+      dir_key: immich_to_gramps_dir
+      script: immich_to_gramps.py
+    params:
+      - {name: dry-run, label: "Dry run", type: bool, default: true}
+      - {name: verbose, label: "Verbose logs", type: bool, default: false}
+      - {name: link-faces, label: "Link faces", type: bool, default: false}
+      - {name: link-places, label: "Link places", type: bool, default: false}
+
+  - id: osm-boundaries
+    label: "OSM boundaries → Gramps"
+    category: gramps-sync
+    executor: osm
+    description: "Generate boundary map images for Gramps places that carry an OpenStreetMap relation URL. NOTE: not yet verified against the live tree — first run with a small limit."
+    spec:
+      service_url_key: osm_to_gramps_url
+    params:
+      - {name: force, label: "Force regenerate", type: bool, default: false}
+      - {name: limit, label: "Max places (0 = all)", type: int, default: 5}
+
+  - id: face-linker
+    label: "Face linker GUI"
+    category: gramps-link
+    executor: link
+    description: "Open the interactive Immich ↔ Gramps person/face linking GUI (runs as its own service)."
+    link: face_linker_url

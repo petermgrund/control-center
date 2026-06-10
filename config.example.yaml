@@ -1,0 +1,28 @@
+# control-center configuration — the single source of truth for this app.
+#
+# Copy to config.yaml and fill in. config.yaml is gitignored and mounted into
+# the container read-only; it is never baked into the image.
+
+gramps:
+  # Gramps Web API, as reachable from this container (host Tailscale IP works
+  # from inside Docker, same as the existing sync scripts use).
+  base_url: "http://100.89.34.77:81/api"
+  username: "peter"
+  password: "REPLACE_ME"
+  # Public-facing URL, used only for building links back to Gramps.
+  public_url: "https://gda.petermgrund.com"
+
+services:
+  # The osm-to-gramps boundary generator (its published port on the Pi).
+  osm_to_gramps_url: "http://100.89.34.77:82"
+  # The always-on Immich <-> Gramps face/person linker GUI (link-out tile).
+  face_linker_url: "http://100.89.34.77:8767"
+
+# Where each script job's directory is mounted inside this container.
+# Keys here are referenced by spec.dir_key in app/jobs.yaml.
+job_dirs:
+  paper_to_gramps_dir: "/syncs/paper-to-gramps"
+  immich_to_gramps_dir: "/syncs/immich-to-gramps"
+
+# SQLite run-history database (on the control-center-data volume).
+db_path: "/data/control-center.db"

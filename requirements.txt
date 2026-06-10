@@ -1,0 +1,8 @@
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+httpx>=0.27.0
+pyyaml>=6.0
+# requests + pyyaml are also what the mounted sync scripts
+# (paperless_to_gramps.py, immich_to_gramps.py) import at runtime, so they
+# must be present in this image too — same as sync-control.
+requests>=2.31.0
