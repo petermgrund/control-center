@@ -4,9 +4,8 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      # Bound to tailnet + loopback only — never eth0 (public on eduroam).
-      - "100.89.34.77:8088:8088"
-      - "127.0.0.1:8088:8088"
+      # Bound to all interfaces — private home LAN (eir 192.168.1.69) + tailnet + localhost.
+      - "8088:8088"
     volumes:
       # Single source of truth for this app's config (mounted, not baked).
       - ./config.yaml:/app/config.yaml:ro
